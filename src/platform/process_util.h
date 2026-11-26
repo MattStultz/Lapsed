@@ -16,9 +16,17 @@ std::string self_executable_path();
 // Starts `args` (args[0] = program path) fully detached from this process:
 // new session (so it survives the launcher killing our process group),
 // stdin from /dev/null, stdout/stderr appended to `log_path`.
+//
+// On the device, when `unit_name` is given, the process is started as a
+// transient systemd user unit (`systemd-run --user`) instead. That keeps it
+// out of APPLaunch's process tree: APPLaunch is a child subreaper that never
+// reaps adopted processes (they linger as <defunct>), and restarting
+// APPLaunch.service would otherwise kill the worker too. Falls back to the
+// plain double fork if systemd-run is unavailable.
 bool spawn_detached(const std::vector<std::string>& args,
                     const std::filesystem::path& log_path,
-                    std::string* error = nullptr);
+                    std::string* error = nullptr,
+                    const std::string& unit_name = {});
 
 // Takes an exclusive, non-blocking flock on `lock_file`. Returns the open fd
 // (keep it open to hold the lock) or -1 if another process holds it.

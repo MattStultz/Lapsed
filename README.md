@@ -71,8 +71,10 @@ lapsed --export <project-dir> gif|mp4 <fps>   background export worker
 
 ### Workers
 
-The UI never touches the camera. It starts the workers as fully detached
-processes (`setsid` plus a double fork). APPLaunch kills the UI's process group
+The UI never touches the camera. On the device it starts the workers as
+transient systemd user units (`systemd-run --user --collect`). If that isn't
+available, and in the simulator, it falls back to fully detached processes
+(`setsid` plus a double fork). APPLaunch kills the UI's process group
 when ESC is held for 3 s; the workers live in their own session, so they survive
 that. Each worker holds a `flock` on `capture.lock` / `export.lock` while it runs,
 which is how the UI knows it is alive.
@@ -168,9 +170,11 @@ if they are missing.
 - **Backlight:** written through `/sys/class/backlight/*/brightness`, falling back
   to `sudo -n` because that file is usually root-only. If neither works, the
   screen goes black but the backlight stays on. Check this on the device.
-- **Systemd stops:** workers are started from APPLaunch, which is a systemd
-  service. Restarting `APPLaunch.service` or shutting down therefore stops a
-  running capture. When that happens, the project shows "Stopped by the system".
+- **Shutdown:** on the device, workers run as transient systemd user units
+  (`systemd-run --user`, e.g. `lapsed-capture-202611260112`). They live outside
+  APPLaunch's process tree, so restarting the launcher doesn't stop a capture
+  and finished workers don't linger as `<defunct>` entries. Shutting the device
+  down still stops a capture; the project then shows "Stopped by the system".
 - **Short intervals:** rpicam-vid's MJPEG stream quality and Pi Zero CPU load at
   1–19 s intervals still need real-device testing.
 

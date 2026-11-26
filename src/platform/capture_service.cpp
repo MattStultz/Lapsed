@@ -481,7 +481,8 @@ bool start(const fs::path& dir, std::string* error) {
         if (error) *error = "cannot locate lapsed executable";
         return false;
     }
-    if (!platform::proc::spawn_detached({self, "--capture", dir.string()}, dir / model::kCaptureLog, error)) {
+    if (!platform::proc::spawn_detached({self, "--capture", dir.string()}, dir / model::kCaptureLog, error,
+                                        "lapsed-capture-" + dir.filename().string())) {
         return false;
     }
     // Wait briefly for the worker to take its lock so the UI flips to

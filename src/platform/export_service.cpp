@@ -135,7 +135,8 @@ bool start(const fs::path& dir, model::ExportFormat format, int fps, std::string
         !platform::proc::spawn_detached(
             {self, "--export", dir.string(), model::export_format_code(format), std::to_string(fps)},
             dir / model::kExportLog,
-            error)) {
+            error,
+            "lapsed-export-" + dir.filename().string())) {
         state.status = model::ExportStatus::Failed;
         state.message = "could not start export";
         model::save_export_state(dir, state);

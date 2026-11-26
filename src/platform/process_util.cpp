@@ -45,13 +45,64 @@ std::string self_executable_path() {
 #endif
 }
 
+namespace {
+
+#if !USE_DESKTOP
+std::string sanitize_unit(const std::string& name) {
+    std::string out;
+    for (const char ch : name) {
+        const bool ok = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') ||
+                        ch == '-' || ch == '_' || ch == '.';
+        out += ok ? ch : '_';
+    }
+    return out;
+}
+
+bool spawn_with_systemd_run(const std::vector<std::string>& args,
+                            const fs::path& log_path,
+                            const std::string& unit_name) {
+    std::string systemd_run;
+    if (!find_program("systemd-run", systemd_run)) {
+        return false;
+    }
+    // The launcher normally provides these; fill them in if it didn't.
+    const std::string runtime_dir = "/run/user/" + std::to_string(getuid());
+    if (!std::getenv("XDG_RUNTIME_DIR") && access(runtime_dir.c_str(), F_OK) == 0) {
+        setenv("XDG_RUNTIME_DIR", runtime_dir.c_str(), 0);
+    }
+    if (!std::getenv("DBUS_SESSION_BUS_ADDRESS") && std::getenv("XDG_RUNTIME_DIR")) {
+        const std::string bus = std::string("unix:path=") + std::getenv("XDG_RUNTIME_DIR") + "/bus";
+        setenv("DBUS_SESSION_BUS_ADDRESS", bus.c_str(), 0);
+    }
+    std::vector<std::string> command = {
+        systemd_run, "--user", "--quiet", "--collect",
+        "--unit=" + sanitize_unit(unit_name),
+        "-p", "StandardOutput=append:" + log_path.string(),
+        "-p", "StandardError=append:" + log_path.string(),
+        "--",
+    };
+    command.insert(command.end(), args.begin(), args.end());
+    return run_command(command, 10000) == 0;
+}
+#endif
+
+}  // namespace
+
 bool spawn_detached(const std::vector<std::string>& args,
                     const fs::path& log_path,
-                    std::string* error) {
+                    std::string* error,
+                    const std::string& unit_name) {
     if (args.empty()) {
         if (error) *error = "no command";
         return false;
     }
+#if !USE_DESKTOP
+    if (!unit_name.empty() && spawn_with_systemd_run(args, log_path, unit_name)) {
+        return true;
+    }
+#else
+    (void)unit_name;
+#endif
 
     std::vector<char*> argv;
     argv.reserve(args.size() + 1);
