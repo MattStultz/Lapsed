@@ -14,6 +14,7 @@ enum class AppPage {
     Interval = 2,  // choose the capture interval for a new project
     Project  = 3,  // live view of one project: Start / Export / Stop
     Export   = 4,  // pick frame rate, export GIF or MP4
+    Player   = 5,  // play the project's exported GIF/MP4 files
 };
 
 class BaseModel {

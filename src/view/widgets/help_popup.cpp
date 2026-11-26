@@ -39,8 +39,11 @@ PageHelp help_for(model::AppPage page) {
             return {"INTERVAL", {{{"F/X  UP/DOWN", "Change value (hold)"}, {"Z/C  LEFT/RIGHT", "Number / unit"},
                                   {"4 / ENTER", "Start time lapse"}, {"ESC", "Back"}}}, 4};
         case model::AppPage::Project:
-            return {"PROJECT", {{{"4", "Start (10 s countdown)"}, {"5", "Export GIF / MP4"},
-                                 {"6", "New time lapse"}, {"8", "Stop capturing"}, {"ESC", "Back / exit"}}}, 5};
+            return {"PROJECT", {{{"4 / 8", "Start / Stop capturing"}, {"5", "Export GIF / MP4"},
+                                 {"6", "New time lapse"}, {"7", "View exports"}, {"ESC", "Back / exit"}}}, 5};
+        case model::AppPage::Player:
+            return {"PLAYBACK", {{{"ENTER / SPACE", "Pause / play"}, {"Z/C  LEFT/RIGHT", "Other export"},
+                                  {"ESC", "Back to project"}}}, 3};
         case model::AppPage::Export:
             return {"EXPORT", {{{"F/X  UP/DOWN", "Frame rate"}, {"4", "Export GIF"}, {"8", "Export MP4"},
                                 {"ESC", "Back"}}}, 4};

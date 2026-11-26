@@ -319,6 +319,11 @@ void ProjectScreen::update_soft_keys() {
     } else {
         keys.clear_key(2);
     }
+    if (vm.can_view()) {
+        keys.set_key(3, LV_SYMBOL_PLAY, "View");
+    } else {
+        keys.clear_key(3);
+    }
     if (vm.can_stop()) {
         keys.set_key(4, LV_SYMBOL_STOP, "Stop", view::widgets::SoftKeyTone::Danger);
     } else {
@@ -341,6 +346,9 @@ void ProjectScreen::handle_key(uint32_t key, bool long_pressed) {
             if (view_model().can_start()) {
                 view_model().open_new_lapse();
             }
+            break;
+        case view::keys::Action::Soft4:
+            view_model().open_player();
             break;
         case view::keys::Action::Soft5:
             view_model().stop_capture();

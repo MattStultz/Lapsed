@@ -328,6 +328,10 @@ private:
 
     void poll() {
         view_model_.refresh();
+        // Don't blank the screen in the middle of watching an export.
+        if (view_model_.current_page() == model::AppPage::Player) {
+            last_activity_ = lv_tick_get();
+        }
         if (view_model_.screen_on() && lv_tick_elaps(last_activity_) >= kScreenOffAfterMs) {
             LOG_INFO("idle for {} s, turning the screen off", kScreenOffAfterMs / 1000);
             set_screen(false);

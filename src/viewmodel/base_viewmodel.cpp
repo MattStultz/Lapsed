@@ -73,6 +73,7 @@ void BaseViewModel::refresh() {
     switch (current_page()) {
         case model::AppPage::Project:
         case model::AppPage::Export:
+        case model::AppPage::Player:
             reload_project(true);
             break;
         case model::AppPage::Projects:
@@ -326,6 +327,50 @@ void BaseViewModel::start_export(model::ExportFormat format) {
 }
 
 // ---------------------------------------------------------------------------
+// Player
+// ---------------------------------------------------------------------------
+
+const std::vector<std::string>& BaseViewModel::exports() const { return exports_; }
+
+bool BaseViewModel::can_view() const { return !exports_.empty() && !exporting_; }
+
+void BaseViewModel::open_player() {
+    if (!can_view()) {
+        return;
+    }
+    // Start with the newest export (exports_ is sorted by name, so pick by time).
+    player_index_ = 0;
+    std::error_code ec;
+    fs::file_time_type newest{};
+    for (size_t i = 0; i < exports_.size(); ++i) {
+        const auto stamp = fs::last_write_time(project_dir_ / exports_[i], ec);
+        if (!ec && (i == 0 || stamp > newest)) {
+            newest = stamp;
+            player_index_ = static_cast<int>(i);
+        }
+    }
+    show_page(model::AppPage::Player);
+}
+
+int BaseViewModel::player_index() const { return player_index_; }
+
+void BaseViewModel::player_step(int delta) {
+    if (exports_.empty()) {
+        return;
+    }
+    const int count = static_cast<int>(exports_.size());
+    player_index_ = ((player_index_ + delta) % count + count) % count;
+    publish();
+}
+
+fs::path BaseViewModel::player_file() const {
+    if (exports_.empty()) {
+        return {};
+    }
+    return project_dir_ / exports_[static_cast<size_t>(std::clamp(player_index_, 0, static_cast<int>(exports_.size()) - 1))];
+}
+
+// ---------------------------------------------------------------------------
 // Navigation / lifecycle
 // ---------------------------------------------------------------------------
 
@@ -340,6 +385,7 @@ void BaseViewModel::go_back() {
             open_project_list();
             break;
         case model::AppPage::Export:
+        case model::AppPage::Player:
             show_page(model::AppPage::Project);
             break;
         case model::AppPage::Home:
@@ -403,6 +449,9 @@ void BaseViewModel::show_page(model::AppPage page) {
         case model::AppPage::Export:
             title_subject_.set("Export");
             break;
+        case model::AppPage::Player:
+            title_subject_.set("Playback");
+            break;
     }
     current_page_subject_.set(page_to_int(page));
     publish();
@@ -412,6 +461,7 @@ void BaseViewModel::open_project(const fs::path& dir) {
     project_dir_ = dir;
     project_state_ = {};
     export_state_ = {};
+    exports_.clear();
     capturing_ = false;
     exporting_ = false;
     reload_project(false);
@@ -451,6 +501,8 @@ void BaseViewModel::reload_project(bool announce_changes) {
         std::time(nullptr) - export_requested_at_ < 3;
     exporting_ = platform::exporter::is_running(project_dir_) || export_just_requested;
     free_bytes_ = platform::storage::free_bytes(project_dir_);
+    const auto previous_exports = exports_;
+    exports_ = model::list_exports(project_dir_);
 
     if (announce_changes) {
         if (was_capturing && !capturing_ && !project_state_.message.empty()) {
@@ -472,7 +524,8 @@ void BaseViewModel::reload_project(bool announce_changes) {
                          previous_state.last_frame != project_state_.last_frame ||
                          previous_state.message != project_state_.message ||
                          previous_export.progress != export_state_.progress ||
-                         previous_export.status != export_state_.status || capturing_;
+                         previous_export.status != export_state_.status ||
+                         previous_exports != exports_ || capturing_;
     if (changed) {
         publish();  // capturing: countdown ticks every second
     }

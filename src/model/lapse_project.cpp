@@ -383,6 +383,20 @@ std::vector<ProjectSummary> list_projects() {
     return projects;
 }
 
+std::vector<std::string> list_exports(const fs::path& dir) {
+    std::vector<std::string> exports;
+    std::error_code ec;
+    for (const auto& entry : fs::directory_iterator(dir, ec)) {
+        const std::string name = entry.path().filename().string();
+        const std::string ext = entry.path().extension().string();
+        if (name.rfind("lapse_", 0) == 0 && (ext == ".gif" || ext == ".mp4") && entry.is_regular_file(ec)) {
+            exports.push_back(name);
+        }
+    }
+    std::sort(exports.begin(), exports.end());
+    return exports;
+}
+
 int64_t project_size_bytes(const fs::path& dir) {
     int64_t total = 0;
     std::error_code ec;

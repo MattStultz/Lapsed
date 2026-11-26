@@ -16,7 +16,8 @@ Built on the official [CardputerZero Template](https://github.com/CardputerZero/
 | **Home** | Up/Down + Enter, or **4** New time lapse / **5** Open project |
 | **New time lapse** | Up/Down change the value (hold to repeat), Left/Right switch between number and unit (seconds / minutes / hours / days), **4** Start |
 | **Projects** | Up/Down + Enter or **4** open · **8** delete (asks for confirmation: **Enter** deletes, **ESC** cancels) |
-| **Project** | **4** Start · **5** Export (when stopped) · **6** New time lapse (when stopped) · **8** Stop |
+| **Project** | **4** Start · **5** Export (when stopped) · **6** New time lapse (when stopped) · **7** View exports · **8** Stop |
+| **Playback** | Enter/Space pause · Left/Right switch between exports · **ESC** back |
 | **Export** | Up/Down frame rate (5–60 fps), **4** GIF · **8** MP4 |
 | Anywhere | **ESC** back · hold **ESC** exit · **fn+H** help · **fn+J** screenshot |
 
@@ -48,6 +49,11 @@ Behaviour:
   shows the photo/export count and size. Only **Enter** deletes, so pressing 8
   twice can't delete by accident. Projects that are recording or exporting can't
   be deleted.
+- **Viewing exports:** **7 View** on a project plays its GIF/MP4 exports
+  full-screen in a loop, starting with the newest. ffmpeg decodes frames straight
+  into the screen's pixel format. MP4 uses the Pi's hardware decoder (about
+  29 fps for 1080p), so 24 fps exports play at full speed; 60 fps exports play
+  slower. The screen stays on while a video is playing.
 - **Storage safety:** capture stops by itself when less than **2 GB** is free on
   the SD card, and the stop reason is shown on the project screen.
 - **Export output:** files are written into the project folder as

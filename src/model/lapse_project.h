@@ -132,6 +132,9 @@ struct ProjectSummary {
 // All projects under projects_root(), newest first.
 std::vector<ProjectSummary> list_projects();
 
+// Finished exports in a project folder (lapse_*.gif / lapse_*.mp4), by name.
+std::vector<std::string> list_exports(const std::filesystem::path& dir);
+
 // Total size of all files in a project folder.
 int64_t project_size_bytes(const std::filesystem::path& dir);
 

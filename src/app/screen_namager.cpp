@@ -9,6 +9,7 @@
 #include "export_screen.h"
 #include "home_screen.h"
 #include "interval_screen.h"
+#include "player_screen.h"
 #include "project_screen.h"
 #include "projects_screen.h"
 
@@ -105,6 +106,9 @@ void ScreenManager::load_page(model::AppPage page) {
             break;
         case model::AppPage::Export:
             next = std::make_unique<screen::ExportScreen>(view_model_, assets_);
+            break;
+        case model::AppPage::Player:
+            next = std::make_unique<screen::PlayerScreen>(view_model_, assets_);
             break;
     }
     if (!next || !next->root()) {

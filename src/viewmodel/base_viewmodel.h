@@ -106,6 +106,14 @@ public:
     void export_fps_step(int delta);
     void start_export(model::ExportFormat format);
 
+    // --- Player -----------------------------------------------------------------
+    const std::vector<std::string>& exports() const;
+    bool can_view() const;
+    void open_player();
+    int player_index() const;
+    void player_step(int delta);
+    std::filesystem::path player_file() const;
+
     // --- Navigation / lifecycle -------------------------------------------------
     void go_back();
     bool exit_needs_confirmation() const;
@@ -143,6 +151,8 @@ private:
     bool exporting_{false};
     int64_t free_bytes_{-1};
     int64_t export_requested_at_{0};
+    std::vector<std::string> exports_;
+    int player_index_{0};
 
     size_t export_fps_index_{4};  // 24 fps
     bool screen_on_{true};
