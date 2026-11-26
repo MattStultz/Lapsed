@@ -1,0 +1,36 @@
+{
+  "app_name": "Lapsed",
+  "package_name": "lapsed",
+  "version": "0.1.0",
+  "description": "Time lapse photography for CardputerZero",
+  "store": {
+    "summary": "Time lapse photos with GIF and MP4 export",
+    "description": "Take a photo every few seconds, minutes, hours or days with the CardputerZero camera. Captures keep running in the background with the screen off, stop automatically when less than 2 GB of storage is left, and can be exported as an animated GIF or an MP4 video.",
+    "categories": [
+      "Media"
+    ],
+    "screenshots": [
+      "screenshot/home.png",
+      "screenshot/interval.png",
+      "screenshot/recording.png",
+      "screenshot/export.png"
+    ],
+    "icon": "assets/images/lapsed.png",
+    "license": "TODO: an SPDX id, e.g. MIT",
+    "source_repo": "https://github.com/MattStultz/Lapsed",
+    "author": {
+      "github": "TODO-your-github-login",
+      "display_name": "TODO: Your Name"
+    },
+    "share_code": "TODO",
+    "permissions": {
+      "camera": true,
+      "microphone": false,
+      "imu": false,
+      "network": false,
+      "additional_hardware": false,
+      "background_service": true,
+      "external_display": false
+    }
+  }
+}
